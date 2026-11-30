@@ -3,9 +3,10 @@ help fro the void
 
 V7 RELEASE
 ----------
-V7 keeps the 20-fight V6 campaign and adds 12 more original patterns to the
-Stage 20 Unmooring's randomized repertoire, for 52 distinct patterns total.
-Every sequence is telegraphed with fair reaction windows and escape routes.
+V7 keeps the 20-fight campaign and adds 19 distinct, stage-specific signature
+attacks for Stages 1–19. Stage 20's Unmooring mixes all 71 campaign, enemy,
+laser, arena, and signature patterns in randomized sets. Every sequence is
+telegraphed with reaction windows and escape routes.
 
 An original, self-contained, void-themed boss-fight campaign. No game engine,
 external assets, install, network connection, or server is required.
@@ -13,7 +14,7 @@ external assets, install, network connection, or server is required.
 PLAY
 ----
 Open index.html in a modern desktop browser (Edge, Chrome, or Firefox), then
-press Enter or click the title screen. The campaign has 20 separate fights,
+choose START CAMPAIGN or LEVEL SELECT / PRACTICE. The campaign has 20 separate fights,
 each with its own name, arena palette, story scene, enemy formation, and shop.
 Each fight keeps the Hollow Listener's original three escalating boss phases
 inside that encounter; only defeating Phase 3 opens the next level's story and
@@ -26,6 +27,14 @@ visible control-mode button at the top of the game to switch between touch and
 keyboard controls, including on hybrid devices; this choice is also remembered.
 The layout responds to narrow screens, and touch controls appear whenever touch
 mode is selected.
+
+Practice mode lets you preview and enter any of the 20 fights, including future
+stages and the final boss. Use PREVIOUS / NEXT or the left/right arrows (A/D)
+to preview a stage, then TRY STAGE or Enter to start. Escape or BACK TO TITLE
+returns to the title. On touch screens, use LEVEL SELECT / PRACTICE and TRY THIS
+STAGE. Practice victory, defeat, score, purchases, drops, medals, and stage
+hops never change campaign progress or rewards; the normal campaign always
+starts at Stage 1.
 
 STORY AND SHOP
 --------------
@@ -102,13 +111,26 @@ three-pulse gates with shifting safe gaps, echo-mark mines with cross or bloom
 bursts, and blue-to-orange polarity rings. These patterns unlock and combine
 progressively in later levels and boss phases.
 
-Stage 20's Unmooring randomizes the complete 52-pattern attack catalog without
+Stages 1–19 each add a different signature attack to that stage's combat turn:
+Echo Needles, Fracture Snap, Heart Rake, Glass Weave, Warden Halo, Tide
+Counterpulse, Choir Orbit, Market Drop, Ember Rebound, Last Shore Echo,
+Meridian Blink, Ashen Prism, Cantilever Gate, Orbital Spokes, Orchard Bloom,
+Dusk Cross-Sweep, Foundry Shift, Crown Clamp, and Unmade Rewind. Their stage
+preview describes the attack, and the Unmooring can use every signature too.
+
+Stage 20's Unmooring randomizes the complete 71-pattern attack catalog without
 repeating a pattern until the current shuffled set is exhausted. It combines
 enemy signatures, projectiles, rain, mines, safe-lane walls, laser
 grids/sweeps/fans, and arena reshapes. Each selected pattern is named in the
 arena before it fires, with a short readable warning and its normal safe
 gaps/rule tells. The final fight disables the unrelated background laser pulse
 so major patterns come from the telegraphed shuffled sequence.
+
+Use LEVEL SELECT / PRACTICE on the title screen to inspect any stage's name and
+signature attack before entering it. Stage 20's preview confirms the full
+71-pattern randomized mix. Practice outcomes return to the selector and are
+isolated from the campaign's score, Echoes, upgrades, medals, drops, and
+progress.
 
 V7 adds: Spiral Helix (twisting blue/orange projectile currents), Afterimage
 Mines (sequential marked bursts), Falling Constellation and Rising Void Tide

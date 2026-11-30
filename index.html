@@ -76,7 +76,7 @@ body.touch-layout .shell{margin:0 auto}
   .mobile-shop-item span{font:10px "Space Grotesk",system-ui,sans-serif;color:#aaa5c0}
   .mobile-shop-begin{width:100%;min-height:48px;margin-top:8px;border:1px solid rgba(197,168,255,.72);border-radius:8px;background:rgba(122,92,181,.25);color:#f3eaff;font:600 12px "DM Mono",monospace;touch-action:manipulation}
   .mobile-menu{display:block;margin-top:8px}
-  .mobile-menu button{width:100%;min-height:48px;border:1px solid rgba(197,168,255,.72);border-radius:8px;background:rgba(122,92,181,.25);color:#f3eaff;font:600 12px "DM Mono",monospace;touch-action:manipulation}
+  .mobile-menu button{width:100%;min-height:48px;margin-top:5px;border:1px solid rgba(197,168,255,.72);border-radius:8px;background:rgba(122,92,181,.25);color:#f3eaff;font:600 12px "DM Mono",monospace;touch-action:manipulation}
   .foot{align-items:flex-start;gap:8px;flex-direction:column;font-size:9px;padding-top:8px}
   .foot .keys{gap:7px}
 }
@@ -99,6 +99,7 @@ body.touch-layout .shell{margin:0 auto}
   </section>
   <div class="mobile-menu" id="mobileMenu" hidden>
     <button id="mobileMenuAction" type="button">CONTINUE</button>
+    <button id="mobilePracticeAction" type="button">LEVEL SELECT / PRACTICE</button>
   </div>
   <div class="mobile-shop" id="mobileShop" hidden aria-label="Shop items">
     <div class="mobile-shop-grid" id="mobileShopGrid"></div>
@@ -136,6 +137,7 @@ body.touch-layout .shell{margin:0 auto}
   const canvas = document.getElementById("game");
   const mobileMenu = document.getElementById("mobileMenu");
   const mobileMenuAction = document.getElementById("mobileMenuAction");
+  const mobilePracticeAction = document.getElementById("mobilePracticeAction");
   const touchControls = document.getElementById("touchControls");
   const mobileShop = document.getElementById("mobileShop");
   const mobileShopGrid = document.getElementById("mobileShopGrid");
@@ -214,7 +216,7 @@ body.touch-layout .shell{margin:0 auto}
     return medalCatalog.filter(medal=>stored.includes(medal.id)).map(medal=>medal.id);
   }
   const game = {
-    screen:"title", level:0, phase:0, controlMode:initialControlMode, touchControlStyle:initialTouchControlStyle, elapsed:0, phaseTime:0, spawnTime:0, shake:0,
+    screen:"title", level:0, phase:0, practiceStage:0, practiceMode:false, stagePatternFired:false, controlMode:initialControlMode, touchControlStyle:initialTouchControlStyle, elapsed:0, phaseTime:0, spawnTime:0, shake:0,
     turn:"player", turnMode:"command", turnNo:0, turnTimer:0, warningTimer:0,
     lockX:W*.5, lockY:arena.y+arena.h-48, turnOpening:true,
     flash:0, score:0, best:Number(localStorage.getItem("void-best") || 0),
@@ -356,12 +358,24 @@ body.touch-layout .shell{margin:0 auto}
     game.lastCombatCue=game.elapsed;playCue(name);
   }
   function reset(){
-    keys.clear();releaseJoystick();mobileShopSignature="";game.last=0;game.screen="story";game.level=0;game.phase=0;game.storyIndex=0;game.elapsed=0;game.phaseTime=0;game.spawnTime=.6;game.bullets=[];game.shots=[];game.beams=[];game.mines=[];game.laneWall=null;game.arenaSqueeze=null;game.comboTimer=0;game.comboRule="";game.laserPulseTimer=0;game.laserPulseIndex=0;game.enemies=[];game.particles=[];game.shake=0;game.flash=0;game.score=0;game.banner=2.4;game.phaseBanner=stageNames[0];game.boss.x=W*.5;game.boss.y=112;game.boss.hp=140;game.boss.maxHp=140;game.boss.t=0;game.boss.calmTime=0;game.boss.vx=0;game.boss.vy=0;game.resonance=0;game.item=1;game.currency=40;game.weaponBonus=0;game.guard=0;game.graceBonus=0;game.shopOwned={nightglass:false,starcleaver:false,heart:false,quickstep:false,guard:false,echoPearl:false,veilLining:false,orbitCasing:false,riftTalisman:false,duskCape:false,mendingDraught:false,fractureOil:false,stillwaterCore:false,riftWinder:false,starheart:false,emberCharm:false};game.drops=[];game.pendingDrop=null;game.pendingMedal=null;game.medals=loadMedals();game.finalPatternBag=[];game.finalPatternCounts={};game.finalPatternLast="";game.finalPatternPending="";game.finalPatternWarning=0;game.finalPatternThisTurn=0;game.submenu="";game.commandCd=0;game.ending="fight";game.turn="player";game.turnMode="command";game.turnNo=0;game.turnTimer=0;game.warningTimer=0;game.turnOpening=true;game.stageWaves=Array(stageNames.length).fill(false);game.rainSecondTimer=0;game.nextEnemyId=1;game.lastCombatCue=-1;game.targetId="boss";game.ruleHint="";game.ruleColor="#dfd2f3";game.ruleTime=0;game.notice="";game.noticeTime=0;
+    keys.clear();releaseJoystick();mobileShopSignature="";game.last=0;game.screen="story";game.level=0;game.phase=0;game.practiceStage=0;game.practiceMode=false;game.stagePatternFired=false;game.storyIndex=0;game.elapsed=0;game.phaseTime=0;game.spawnTime=.6;game.bullets=[];game.shots=[];game.beams=[];game.mines=[];game.laneWall=null;game.arenaSqueeze=null;game.comboTimer=0;game.comboRule="";game.laserPulseTimer=0;game.laserPulseIndex=0;game.enemies=[];game.particles=[];game.shake=0;game.flash=0;game.score=0;game.banner=2.4;game.phaseBanner=stageNames[0];game.boss.x=W*.5;game.boss.y=112;game.boss.hp=140;game.boss.maxHp=140;game.boss.t=0;game.boss.calmTime=0;game.boss.vx=0;game.boss.vy=0;game.resonance=0;game.item=1;game.currency=40;game.weaponBonus=0;game.guard=0;game.graceBonus=0;game.shopOwned={nightglass:false,starcleaver:false,heart:false,quickstep:false,guard:false,echoPearl:false,veilLining:false,orbitCasing:false,riftTalisman:false,duskCape:false,mendingDraught:false,fractureOil:false,stillwaterCore:false,riftWinder:false,starheart:false,emberCharm:false};game.drops=[];game.pendingDrop=null;game.pendingMedal=null;game.medals=loadMedals();game.finalPatternBag=[];game.finalPatternCounts={};game.finalPatternLast="";game.finalPatternPending="";game.finalPatternWarning=0;game.finalPatternThisTurn=0;game.submenu="";game.commandCd=0;game.ending="fight";game.turn="player";game.turnMode="command";game.turnNo=0;game.turnTimer=0;game.warningTimer=0;game.turnOpening=true;game.stageWaves=Array(stageNames.length).fill(false);game.rainSecondTimer=0;game.nextEnemyId=1;game.lastCombatCue=-1;game.targetId="boss";game.ruleHint="";game.ruleColor="#dfd2f3";game.ruleTime=0;game.notice="";game.noticeTime=0;
     Object.assign(game.player,{x:W*.5,y:arena.y+arena.h-48,hp:100,maxHp:100,invuln:0,dash:0,dashCd:0,dashCooldown:.8,shotCd:0,vx:0,vy:0});
     playCue("story");
   }
   function soundUnlock(){audioOn();canvas.focus()}
   function begin(){soundUnlock();reset()}
+  function openPracticeSelector(){game.practiceMode=false;game.screen="practiceSelect";game.practiceStage=clamp(game.practiceStage,0,stageNames.length-1);notice("PRACTICE MODE // campaign story and rewards stay untouched.",3)}
+  function leavePractice(){game.practiceMode=false;game.screen="practiceSelect";game.turn="player";game.turnMode="command";game.bullets=[];game.shots=[];game.beams=[];game.mines=[];game.laneWall=null;game.arenaSqueeze=null;game.enemies=[];game.particles=[];game.comboTimer=0;game.rainSecondTimer=0;game.finalPatternBag=[];game.finalPatternPending="";game.practiceStage=game.level;notice("PRACTICE ONLY // no story, currency, medals, or campaign progress changed.",3)}
+  function startPractice(){
+    game.level=game.practiceStage;game.storyIndex=game.level;game.phase=0;game.practiceMode=true;game.stagePatternFired=false;
+    game.screen="play";game.turn="player";game.turnMode="command";game.turnNo=0;game.turnTimer=0;game.warningTimer=0;game.phaseTime=0;game.spawnTime=.6;game.turnOpening=true;
+    game.bullets=[];game.shots=[];game.beams=[];game.mines=[];game.laneWall=null;game.arenaSqueeze=null;game.comboTimer=0;game.comboRule="";game.rainSecondTimer=0;game.enemies=[];game.particles=[];game.stageWaves=Array(stageNames.length).fill(false);game.targetId="boss";game.resonance=0;game.item=3;game.finalPatternBag=[];game.finalPatternCounts={};game.finalPatternLast="";game.finalPatternPending="";game.finalPatternWarning=0;game.finalPatternThisTurn=0;game.score=0;game.submenu="";game.commandCd=0;
+    Object.assign(game.player,{x:W*.5,y:arena.y+arena.h-48,hp:100,maxHp:100,invuln:0,dash:0,dashCd:0,dashCooldown:.8,vx:0,vy:0});
+    game.boss.maxHp=bossPhaseHp(game.level,0);game.boss.hp=game.boss.maxHp;game.boss.x=W*.5;game.boss.y=112;game.boss.calmTime=0;
+    game.phaseBanner=`PRACTICE // ${stageNames[game.level]} // NO CAMPAIGN REWARDS`;game.banner=2.4;notice(`PRACTICE MODE // ${levelLabel(game.level)} // campaign progress and rewards are disabled.`,3);
+    if(game.level===19){game.finalPatternBag=[];game.finalPatternCounts={};game.finalPatternLast=""}
+    playCue("battle");
+  }
   function notice(message,duration=2.2){game.notice=message;game.noticeTime=duration}
   const storyScenes=[
     ["THE FIRST CROSSING","A seam opens in the dark. Your anchor-light catches a voice","beneath the silence: the Hollow Listener, keeping a little","star cupped in its hands."],
@@ -410,6 +424,27 @@ body.touch-layout .shell{margin:0 auto}
     {id:"rift-edge",stage:15,name:"RIFT EDGE",description:"+7 damage per shot"},
     {id:"quiet-crown",stage:20,name:"QUIET CROWN",description:"Final relic and +500 score"}
   ];
+  const stageAttackCatalog=[
+    {id:"echo-needles",name:"ECHO NEEDLES",description:"Three staggered aim-lines sweep toward your last marked position."},
+    {id:"fracture-snap",name:"FRACTURE SNAP",description:"Prism seeds split after launch; their first tell shows the split direction."},
+    {id:"heart-rake",name:"HEART RAKE",description:"A blue column cuts across a slow rotating ring. Blue means move = hit."},
+    {id:"glass-weave",name:"GLASS WEAVE",description:"Two curved volleys braid past each other and open a shifting seam."},
+    {id:"warden-halo",name:"WARDEN HALO",description:"A rule-marked radial halo leaves one visible exit that shifts each turn."},
+    {id:"tide-counter",name:"TIDE COUNTERPULSE",description:"Blue movement pulse, then an orange stillness echo."},
+    {id:"choir-orbit",name:"CHOIR ORBIT",description:"An orbiting ring releases toward the marked spot, with a second outer arc."},
+    {id:"market-drop",name:"MARKET DROP",description:"Lane walls return in staggered waves as the safe column shifts."},
+    {id:"ember-rebound",name:"EMBER REBOUND",description:"A side-launched fan rebounds from arena walls; keep its lanes in view."},
+    {id:"shore-echo",name:"LAST SHORE ECHO",description:"Delayed cross-marks burst where you were standing."},
+    {id:"meridian-blink",name:"MERIDIAN BLINK",description:"Two aimed pulses retarget between volleys; a marker warns of the second."},
+    {id:"ashen-prism",name:"ASHEN PRISM",description:"Splitting seeds converge with mirrored side fans, leaving the center seam."},
+    {id:"cantilever-gate",name:"CANTILEVER GATE",description:"The safe lane shifts twice; each next gap is shown before the wall moves."},
+    {id:"orbital-spokes",name:"ORBITAL SPOKES",description:"A rotating laser fan leaves changing wedges between its beams."},
+    {id:"orchard-bloom",name:"ORCHARD BLOOM",description:"Delayed bloom-marks seed curved petals with an open route between them."},
+    {id:"dusk-cross",name:"DUSK CROSS-SWEEP",description:"A blue sweep is followed by orange rows; the movement rule changes on cue."},
+    {id:"foundry-shift",name:"FOUNDRY SHIFT",description:"A blue ring cracks into an orange echo as the hazard lane shifts."},
+    {id:"crown-clamp",name:"CROWN CLAMP",description:"The arena narrows under a blue split volley; the warning marks the new bounds."},
+    {id:"unmade-rewind",name:"UNMADE REWIND",description:"Four delayed afterimages echo the last lock point beneath a curved return volley."}
+  ];
   const finalAttackCatalog=[
     "listener-lock","mote-track","shard-fan","wisp-chorus","warden-fan","needle-homing","glider-anchor","prism-current","coil-seeker",
     "vault-volley","tide-blue","tide-orange","serpent-mines","spire-current","morrow-crescent","ember-bounce","loom-gate",
@@ -417,7 +452,8 @@ body.touch-layout .shell{margin:0 auto}
     "orbit-sling","split-seeds","crescent-weave","polarity-echo","laser-blue-single","laser-orange-single","laser-blue-grid",
     "laser-orange-grid","laser-blue-sweep","laser-orange-sweep","laser-cross-combo","laser-rotating","laser-fan","arena-reshape",
     "spiral-helix","afterimage-mines","falling-constellation","rising-tide","orbit-crossfire","prism-maze",
-    "alternating-polarity","split-wall","mirror-fan","vortex-bloom","crossfire-sweep","rift-collapse"
+    "alternating-polarity","split-wall","mirror-fan","vortex-bloom","crossfire-sweep","rift-collapse",
+    ...stageAttackCatalog.map(pattern=>pattern.id)
   ];
   const finalAttackLabels={
     "listener-lock":"LOCKED VOLLEY","mote-track":"MOTE TRACKER","shard-fan":"SHARD FAN","wisp-chorus":"WISP CHORUS",
@@ -437,6 +473,7 @@ body.touch-layout .shell{margin:0 auto}
     "mirror-fan":"MIRRORED SIDE FANS","vortex-bloom":"VORTEX BLOOM","crossfire-sweep":"CROSS-FIRE SWEEPS",
     "rift-collapse":"RIFT COLLAPSE"
   };
+  for(const pattern of stageAttackCatalog)finalAttackLabels[pattern.id]=pattern.name;
   function bossPhaseHp(level,phase){
     const base=140+Math.min(level,19)*6+phase*8;
     return level===19?base+90:base;
@@ -502,7 +539,7 @@ body.touch-layout .shell{margin:0 auto}
   }
   function beginBossTurn(message="THE VOID IS WINDING UP — MOVE!"){
     const finalFight=game.level===19;
-    game.submenu="";game.turn="boss";game.turnMode="warning";game.turnNo++;game.turnTimer=finalFight?6.4+game.phase*.35:5.4+Math.min(game.phase,2)*.45+Math.min(game.level,10)*.06;game.warningTimer=finalFight?Math.max(.52,.64-game.phase*.06):.9;game.phaseTime=0;game.spawnTime=.24;game.rainSecondTimer=0;game.laserPulseTimer=.45;game.turnOpening=true;game.finalPatternThisTurn=0;game.finalPatternPending="";game.finalPatternWarning=0;
+    game.submenu="";game.turn="boss";game.turnMode="warning";game.turnNo++;game.turnTimer=finalFight?6.4+game.phase*.35:5.4+Math.min(game.phase,2)*.45+Math.min(game.level,10)*.06;game.warningTimer=finalFight?Math.max(.52,.64-game.phase*.06):.9;game.phaseTime=0;game.spawnTime=.24;game.rainSecondTimer=0;game.laserPulseTimer=.45;game.turnOpening=true;game.stagePatternFired=false;game.finalPatternThisTurn=0;game.finalPatternPending="";game.finalPatternWarning=0;
     game.lockX=clamp(game.player.x+game.player.vx*.48,arena.x+24,arena.x+arena.w-24);
     game.lockY=clamp(game.player.y+game.player.vy*.48,arena.y+24,arena.y+arena.h-24);
     if(!game.stageWaves[game.level]){
@@ -554,6 +591,7 @@ body.touch-layout .shell{margin:0 auto}
     notice(`TARGET // ${enemy?enemyNames[enemy.type]||enemy.type.toUpperCase():bossName()}`,1.5);
   }
   function finishGame(ending){
+    if(game.practiceMode){game.screen="practiceResult";game.ending=ending;game.bullets=[];game.shots=[];game.beams=[];game.mines=[];game.laneWall=null;game.arenaSqueeze=null;game.comboTimer=0;return}
     game.screen="win";game.ending=ending;game.best=Math.max(game.best,game.score);localStorage.setItem("void-best",String(game.best));
     game.bullets=[];game.shots=[];game.beams=[];game.mines=[];game.laneWall=null;game.arenaSqueeze=null;game.comboTimer=0;burst(game.boss.x,game.boss.y,"#d1b3ff",75);game.shake=15;beep(520,.8,"sine",.14);
   }
@@ -575,6 +613,7 @@ body.touch-layout .shell{margin:0 auto}
     return earned;
   }
   function completeEncounter(){
+    if(game.practiceMode){finishGame("practice");return}
     const clearedStage=game.level+1;
     game.currency+=20+game.level*3;
     const rewards=awardStageProgress(clearedStage);
@@ -872,6 +911,58 @@ body.touch-layout .shell{margin:0 auto}
     spawnMine(game.lockX,game.lockY,1.55,"bloom");
     setRuleHint("RIFT COLLAPSE // ARENA SHIFTS AS THE MARKED POINT BLOOMS.","#c9a7ff");
   }
+  function fireStageSignature(stage){
+    const pattern=stageAttackCatalog[stage],level=stage,difficulty=1+Math.min(stage,18)*.025;
+    if(!pattern)return .9;
+    switch(pattern.id){
+      case "echo-needles":
+        for(let i=0;i<3;i++)aimedSpread(1,0,205+i*18,"#c9a7ff",{x:clamp(game.lockX+(i-1)*38,arena.x+20,arena.x+arena.w-20),y:game.lockY});
+        setRuleHint("ECHO NEEDLES // THREE STAGGERED LINES. MOVE THROUGH THEIR GAPS.","#c9a7ff");return .82;
+      case "fracture-snap":
+        spawnSplitVolley(3,210*difficulty);setRuleHint("FRACTURE SNAP // SEEDS SPLIT AFTER LAUNCH.","#69c4ff");return 1.05;
+      case "heart-rake":
+        spawnLaser("vertical",{x:game.lockX},"moving","#69c4ff");radial(12,135*difficulty,game.elapsed*.22,"#c9a7ff");return 1.25;
+      case "glass-weave":
+        spawnCrescentWeave(7,175*difficulty);setRuleHint("GLASS WEAVE // CURVED SHOTS LEAVE A MOVING SEAM.","#c9a7ff");return .98;
+      case "warden-halo":{
+        const count=16,gap=(game.turnNo*3)%count;
+        for(let i=0;i<count;i++){if(i===gap)continue;const rule=i%2?"moving":"still",color=rule==="moving"?"#69c4ff":"#ffad62";spawnBullet(game.boss.x,game.boss.y+18,Math.PI*2*i/count+game.elapsed*.16,150*difficulty,4,color,0,0,rule)}
+        setRuleHint("WARDEN HALO // ONE GAP ROTATES; BLUE MOVE, ORANGE STILL.","#c5b2ff");return 1.15;
+      }
+      case "tide-counter":
+        radial(12,155*difficulty,game.elapsed*.18,"#69c4ff",5,"moving");game.comboTimer=1.15;game.comboRule="orangeRing";setRuleHint("TIDE COUNTERPULSE // BLUE FIRST, ORANGE ECHO NEXT.","#c5b2ff");return 1.35;
+      case "choir-orbit":
+        spawnOrbitSling(6,185*difficulty);radial(7,112*difficulty,game.elapsed*.2,"#c9a7ff",4);return 1.3;
+      case "market-drop":{
+        const count=11,gap=(game.turnNo*2+3)%count,span=arena.w-56;
+        game.laneWall={axis:"vertical",count,gap,speed:165*difficulty,warning:.82,remaining:3,gapStep:2};
+        setRuleHint("MARKET DROP // LANE WALLS RETURN; TRACK THE SHIFTING SAFE COLUMN.","#ffd17f");return .9;
+      }
+      case "ember-rebound":
+        bouncingFan(5,190*difficulty,{x:arena.x+10,y:arena.y+arena.h*.45});setRuleHint("EMBER REBOUND // TRACK THE RICOCHET AFTER EACH WALL HIT.","#ff9378");return 1.15;
+      case "shore-echo":
+        spawnEchoMines(4,"cross");setRuleHint("LAST SHORE ECHO // MARKS BURST IN CROSS-SHAPES.","#d2a8ff");return 1.4;
+      case "meridian-blink":
+        aimedSpread(3,.24,230*difficulty,"#ffad62",{x:game.lockX,y:game.lockY});spawnMine(game.lockX,game.lockY,1.35,"cross");setRuleHint("MERIDIAN BLINK // CLEAR THE MARK BEFORE THE SECOND PULSE.","#ffad62");return 1.35;
+      case "ashen-prism":
+        spawnSplitVolley(3,205*difficulty);spawnMirrorFan();return 1.35;
+      case "cantilever-gate":
+        spawnLaneBraid("vertical",7,185+level*3);setRuleHint("CANTILEVER GATE // SAFE COLUMN SHIFTS TWICE.","#78a9e8");return 1.8;
+      case "orbital-spokes":
+        spawnLaserFan(4,"moving","#69c4ff",game.turnNo*.11);setRuleHint("ORBITAL SPOKES // FIND THE WEDGE BETWEEN ROTATING BEAMS.","#69c4ff");return 1.65;
+      case "orchard-bloom":
+        spawnAfterimageMines();spawnCrescentWeave(7,170*difficulty);return 1.5;
+      case "dusk-cross":
+        spawnSweepLaser("vertical",arena.x+40,arena.x+arena.w-40,"moving","#69c4ff");game.comboTimer=1.05;game.comboRule="orange";setRuleHint("DUSK CROSS-SWEEP // BLUE COLUMN, THEN ORANGE ROWS.","#c5b2ff");return 1.5;
+      case "foundry-shift":
+        radial(12,150*difficulty,game.elapsed*.2,"#69c4ff",5,"moving");game.comboTimer=1.15;game.comboRule="orangeRing";spawnLaneWall("horizontal",7,175+level*3);setRuleHint("FOUNDRY SHIFT // POLARITY ECHO WITH A SAFE ROW.","#c5b2ff");return 1.5;
+      case "crown-clamp":
+        spawnArenaSqueeze("squeeze");spawnSplitVolley(3,205*difficulty);setRuleHint("CROWN CLAMP // MOVE TO THE MARKED BOUNDS; SEEDS SPLIT AFTER.","#c9a7ff");return 1.6;
+      case "unmade-rewind":
+        spawnAfterimageMines();aimedSpread(5,.56,185*difficulty,"#c9a7ff",{x:game.lockX,y:game.lockY});setRuleHint("UNMADE REWIND // AFTERIMAGES BLOOM BENEATH THE RETURN VOLLEY.","#c9a7ff");return 1.65;
+    }
+    return .9;
+  }
   function nextFinalPattern(){
     if(!game.finalPatternBag.length){
       game.finalPatternBag=finalAttackCatalog.filter(id=>id!=="double-rain"||game.phase===2);
@@ -938,6 +1029,11 @@ body.touch-layout .shell{margin:0 auto}
       case "vortex-bloom":spawnVortexBloom();cooldown=1.3;break;
       case "crossfire-sweep":spawnCrossfireSweep();cooldown=1.8;break;
       case "rift-collapse":spawnRiftCollapse();cooldown=1.8;break;
+      default:{
+        const stage=stageAttackCatalog.findIndex(pattern=>pattern.id===id);
+        if(stage<0)throw new Error(`Unknown final-boss attack pattern: ${id}`);
+        cooldown=fireStageSignature(stage);break;
+      }
     }
     game.finalPatternCounts[id]=(game.finalPatternCounts[id]||0)+1;game.finalPatternLast=id;
     return Math.max(.54,cooldown-game.phase*.06);
@@ -1082,6 +1178,9 @@ body.touch-layout .shell{margin:0 auto}
             game.turnOpening=false;game.spawnTime=.82;
           }else if(game.level===19){
             advanceFinalPattern();
+          }else if(!game.stagePatternFired){
+            game.spawnTime=fireStageSignature(game.level);
+            game.stagePatternFired=true;
           }else if(game.phase===0){
             const difficulty=1+Math.min(19,game.level)*.035;
             const mode=Math.floor(t/1.5)%4;
@@ -1202,7 +1301,7 @@ body.touch-layout .shell{margin:0 auto}
     amount=Math.max(1,amount-game.guard);
     p.hp=Math.max(0,p.hp-amount);p.invuln=1.05+game.graceBonus;game.shake=7;game.flash=.18;
     playCue(p.hp<=0||(!wasLow&&p.hp/p.maxHp<=.3)?"critical":"hurt");
-    if(p.hp<=0){game.screen="over";game.turn="player";game.turnMode="command";game.submenu="";game.bullets=[];game.shots=[];game.beams=[];game.mines=[];game.laneWall=null;game.arenaSqueeze=null;game.comboTimer=0;game.rainSecondTimer=0;keys.clear();releaseJoystick()}
+    if(p.hp<=0){game.screen=game.practiceMode?"practiceOver":"over";game.turn="player";game.turnMode="command";game.submenu="";game.bullets=[];game.shots=[];game.beams=[];game.mines=[];game.laneWall=null;game.arenaSqueeze=null;game.comboTimer=0;game.rainSecondTimer=0;keys.clear();releaseJoystick()}
   }
   function move(dt){
     const p=game.player;
@@ -1409,6 +1508,7 @@ body.touch-layout .shell{margin:0 auto}
     const selected=game.enemies.find(enemy=>enemy.id===game.targetId);
     const target=game.targetId==="boss"||!selected?bossName():enemyNames[selected.type]||selected.type.toUpperCase();
     ctx.textAlign="left";ctx.fillText(`AIM ${target}`,390,91);ctx.fillText(`THREATS ${game.enemies.length}`,520,91);ctx.fillText(`ECHOES ${game.currency}`,650,91);
+    if(game.practiceMode)text("PRACTICE // NO CAMPAIGN REWARDS",W/2,112,8,"#d4b8ff","center","DM Mono");
     ctx.textAlign="right";ctx.fillText(`BEST ${game.best}`,878,91);ctx.fillStyle=game.muted?"#625d70":"#8d83a2";ctx.fillText(game.muted?"SOUND OFF [M]":"SOUND ON [M]",878,109);
   }
   function drawProjectiles(){
@@ -1444,6 +1544,10 @@ body.touch-layout .shell{margin:0 auto}
     rr(x,y,w,h,7,accent?"rgba(122,92,181,.25)":"rgba(255,255,255,.025)",accent?"rgba(197,168,255,.72)":"rgba(186,163,225,.28)");
     text(label,W/2,y+h/2,13,accent?"#f3eaff":"#c7c0d7");return{x,y,w,h};
   }
+  function wideButton(label,x,y,w,accent=false){
+    const h=42;rr(x,y,w,h,7,accent?"rgba(122,92,181,.25)":"rgba(255,255,255,.025)",accent?"rgba(197,168,255,.72)":"rgba(186,163,225,.28)");
+    text(label,x+w/2,y+h/2,11,accent?"#f3eaff":"#c7c0d7","center","DM Mono");return{x,y,w,h};
+  }
   function drawCommands(){
     const labels=game.submenu==="act"?["LISTEN  +35","GROUND  +22 HP","BOUNDARY  +16","BACK"]:["ATTACK","ACT","ITEM  ×"+game.item,"MERCY"];
     const x0=arena.x,y=553,h=39,gap=8,w=(arena.w-gap*3)/4;
@@ -1463,19 +1567,43 @@ body.touch-layout .shell{margin:0 auto}
     ctx.save();ctx.translate(W/2,178);ctx.shadowColor="#b887ff";ctx.shadowBlur=42;
     const g=ctx.createLinearGradient(-260,-20,260,40);g.addColorStop(0,"#f3e3ff");g.addColorStop(.48,"#b99bff");g.addColorStop(1,"#ff9bb5");
     ctx.fillStyle=g;ctx.textAlign="center";ctx.textBaseline="middle";ctx.font='700 63px "Space Grotesk",system-ui,sans-serif';ctx.fillText("help fro the void",0,0);ctx.restore();
-    text("V7 RELEASE // 20 FIGHTS // THE ATTACKS REMEMBER",W/2,226,11,"#a59ab9","center","DM Mono");
+    text("V7 RELEASE // 20 FIGHTS // PRACTICE ANY STAGE",W/2,226,11,"#a59ab9","center","DM Mono");
     ctx.strokeStyle="rgba(179,147,228,.32)";ctx.beginPath();ctx.moveTo(W/2-177,251);ctx.lineTo(W/2+177,251);ctx.stroke();
     const cx=W/2,cy=328,t=game.elapsed;
     ctx.save();ctx.translate(cx,cy);ctx.rotate(Math.sin(t*.5)*.12);ctx.shadowColor="#bb8cff";ctx.shadowBlur=35;
     ctx.strokeStyle="rgba(184,145,255,.42)";ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(0,0,78+Math.sin(t)*5,35,0,0,Math.PI*2);ctx.stroke();
     ctx.fillStyle="#9f78cf";ctx.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4-Math.PI/2,r=i%2?32:47;const x=Math.cos(a)*r,y=Math.sin(a)*r;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)}ctx.closePath();ctx.fill();
     ctx.fillStyle="#f5d6ff";ctx.beginPath();ctx.arc(0,4,4,0,Math.PI*2);ctx.fill();ctx.restore();
-    button("ENTER THE QUIET  ↗",413,true);
+    wideButton("START CAMPAIGN",W/2-203,413,196,true);
+    wideButton("LEVEL SELECT // PRACTICE",W/2+7,413,196);
     text(game.controlMode==="touch"?`${game.touchControlStyle==="joystick"?"JOYSTICK":"LARGE ARROWS"} MOVE    HOLD DASH    TAP COMMANDS`:"MOVE WASD    ATTACK Z    DASH X    TARGET TAB",W/2,481,11,"#a7a0b7","center","DM Mono");
-    text("Build resonance. Mercy opens in Level 02, boss Phase 2.",W/2,503,10,"#8d83a2","center","DM Mono");
+    text("Practice is a separate sandbox: no campaign progress or rewards.",W/2,503,10,"#8d83a2","center","DM Mono");
     text(`PERSONAL BEST  ${String(game.best).padStart(4,"0")}`,W/2,526,10,"#77718b","center","DM Mono");
     text(`MEDALS  ${game.medals.length}/${medalCatalog.length}`,W/2,549,10,"#c5a5ee","center","DM Mono");
     text("A GAME FOR ANYONE WHO HAS EVER FELT LIKE TOO MUCH",W/2,570,9,"#625d72","center","DM Mono");
+  }
+  function drawPracticeSelector(){
+    const level=game.practiceStage,signature=stageAttackCatalog[level];
+    ctx.fillStyle="rgba(8,6,18,.48)";ctx.fillRect(0,0,W,H);
+    text("LEVEL SELECT // PRACTICE ONLY",W/2,73,11,"#c9a7ff","center","DM Mono");
+    text(`STAGE ${String(level+1).padStart(2,"0")} / ${stageNames.length}`,W/2,115,10,stagePalettes[level].accent,"center","DM Mono");
+    text(stageNames[level],W/2,165,27,"#eadcff");
+    rr(150,207,660,135,12,"rgba(19,15,37,.86)","rgba(181,153,255,.38)",1);
+    if(signature){
+      text(`SIGNATURE ATTACK // ${signature.name}`,W/2,243,12,stagePalettes[level].accent,"center","DM Mono");
+      text(signature.description,W/2,278,10,"#c9bfd8","center","DM Mono");
+      text("This attack appears in this stage and joins the Stage 20 final-boss mix.",W/2,310,9,"#9990a8","center","DM Mono");
+    }else{
+      text("FINAL BOSS // THE UNMOORING",W/2,243,13,"#ff9bb5","center","DM Mono");
+      text(`Randomized mix of all ${finalAttackCatalog.length} campaign and stage-signature patterns.`,W/2,278,10,"#c9bfd8","center","DM Mono");
+      text("Practice victory, defeat, score, drops, medals, and stage hops do not affect campaign.",W/2,310,9,"#9990a8","center","DM Mono");
+    }
+    wideButton("◀ PREVIOUS",104,390,180);
+    wideButton("TRY STAGE "+String(level+1).padStart(2,"0"),340,390,280,true);
+    wideButton("NEXT ▶",676,390,180);
+    button("BACK TO TITLE",456,false);
+    text("← / → OR A / D TO PREVIEW // ENTER TO TRY // ESC TO RETURN",W/2,524,9,"#77718b","center","DM Mono");
+    text("PRACTICE IS ISOLATED // THE CAMPAIGN ALWAYS STARTS AT STAGE 1",W/2,550,9,"#a99bbb","center","DM Mono");
   }
   function drawStory(){
     const scene=storyScenes[game.storyIndex]||storyScenes[0];
@@ -1532,6 +1660,7 @@ body.touch-layout .shell{margin:0 auto}
     text(subtitle,W/2,293,12,"#aaa1be","center","DM Mono");
     if(game.screen==="win")text(`SCORE  ${String(game.score).padStart(4,"0")}    //    BEST  ${String(game.best).padStart(4,"0")}`,W/2,326,10,"#b5a5d0","center","DM Mono");
     if(game.screen==="win"&&game.pendingDrop)text(`${game.pendingMedal?`MEDAL // ${game.pendingMedal.name}  //  `:""}FINAL DROP // ${game.pendingDrop.name}`,W/2,342,8,"#f1c0ff","center","DM Mono");
+    if(game.screen==="practiceResult"||game.screen==="practiceOver")text("PRACTICE ONLY // NO CAMPAIGN PROGRESS OR REWARDS",W/2,332,9,"#c9a7ff","center","DM Mono");
     button(primary,354,true);
     if(secondary)text(secondary,W/2,411,10,"#9188a5","center","DM Mono");
   }
@@ -1542,10 +1671,11 @@ body.touch-layout .shell{margin:0 auto}
     if(virtualJoystick)virtualJoystick.hidden=!touch||game.touchControlStyle!=="joystick";
     if(touchPad)touchPad.hidden=!touch||game.touchControlStyle!=="arrows";
     if(mobileMenu){
-      const menuScreen=["title","story","win","over"].includes(game.screen);
+      const menuScreen=["title","story","win","over","practiceSelect","practiceResult","practiceOver"].includes(game.screen);
       mobileMenu.hidden=!touch||!menuScreen;
-      if(mobileMenuAction)mobileMenuAction.textContent=game.screen==="title"?"START GAME":game.screen==="story"?"CONTINUE":game.screen==="win"?"PLAY AGAIN":"RETRY";
+      if(mobileMenuAction)mobileMenuAction.textContent=game.screen==="title"?"START CAMPAIGN":game.screen==="story"?"CONTINUE":game.screen==="practiceSelect"?"TRY THIS STAGE":game.screen==="practiceResult"||game.screen==="practiceOver"?"BACK TO LEVEL SELECT":game.screen==="win"?"PLAY AGAIN":"RETRY";
     }
+    if(mobilePracticeAction){mobilePracticeAction.hidden=!touch||game.screen!=="title"&&game.screen!=="practiceSelect";mobilePracticeAction.textContent=game.screen==="practiceSelect"?"BACK TO TITLE":"LEVEL SELECT // PRACTICE"}
     if(mobileShop){
       mobileShop.hidden=game.screen!=="shop"||!touch;
       if(!mobileShop.hidden)renderMobileShop();
@@ -1560,6 +1690,7 @@ body.touch-layout .shell{margin:0 auto}
     if(game.shake>0)ctx.translate(rand(-game.shake,game.shake),rand(-game.shake,game.shake));
     drawBackground();
     if(game.screen==="title"){drawTitle()}
+    else if(game.screen==="practiceSelect"){drawPracticeSelector()}
     else if(game.screen==="story"){drawStory()}
     else if(game.screen==="shop"){drawShop()}
     else {
@@ -1569,6 +1700,8 @@ body.touch-layout .shell{margin:0 auto}
       if(game.screen==="pause")drawOverlay("TAKE A BREATH","THE QUIET IS STILL HERE","BACK TO IT","P / ESC TO RESUME");
       if(game.screen==="win")drawOverlay(game.ending==="mercy"?"LET IT GO QUIETLY":"YOU FOUND THE OPENING",game.ending==="mercy"?"You made room for both of you.":"THE VOID DOESN'T HAVE TO BE EMPTY.","PLAY AGAIN",game.ending==="mercy"?"LISTENING WAS ENOUGH.":"A LITTLE SPACE IS STILL SPACE");
       if(game.screen==="over")drawOverlay("YOU FELL OUT OF THE VOID","GAME OVER // YOUR ANCHOR FADED.","TRY AGAIN","THE VOID CAN BE FACED AGAIN.");
+      if(game.screen==="practiceResult")drawOverlay("PRACTICE CLEARED",`STAGE ${String(game.level+1).padStart(2,"0")} // ${stageNames[game.level]} // RUN ENDED.`, "BACK TO LEVEL SELECT","PRACTICE ONLY // CAMPAIGN UNCHANGED");
+      if(game.screen==="practiceOver")drawOverlay("PRACTICE ENDED","TRY THE STAGE AGAIN OR PREVIEW ANOTHER.","BACK TO LEVEL SELECT","PRACTICE ONLY // CAMPAIGN UNCHANGED");
     }
     if(game.flash>0){ctx.globalAlpha=game.flash*1.8;ctx.fillStyle="#ffd9f1";ctx.fillRect(0,0,W,H)}
     ctx.restore();
@@ -1582,7 +1715,18 @@ body.touch-layout .shell{margin:0 auto}
   function toggleMute(){game.muted=!game.muted;if(!game.muted)audioOn()}
   function click(e){
     soundUnlock();const pos=pointerPos(e);
-    if(game.screen==="title"){begin();return}
+    if(game.screen==="title"){if(pos.x>=487&&pos.x<=683&&pos.y>=413&&pos.y<=455)openPracticeSelector();else begin();return}
+    if(game.screen==="practiceSelect"){
+      if(pos.y>=390&&pos.y<=432){
+        if(pos.x>=104&&pos.x<=284)game.practiceStage=(game.practiceStage+stageNames.length-1)%stageNames.length;
+        else if(pos.x>=676&&pos.x<=856)game.practiceStage=(game.practiceStage+1)%stageNames.length;
+        else if(pos.x>=340&&pos.x<=620)startPractice();
+        return;
+      }
+      if(pos.y>=456&&pos.y<=498&&pos.x>=374&&pos.x<=586){game.practiceMode=false;game.screen="title";return}
+      return;
+    }
+    if(game.screen==="practiceResult"||game.screen==="practiceOver"){leavePractice();return}
     if(game.screen==="story"){advanceStory();return}
     if(game.screen==="shop"){
       const compact=game.controlMode==="touch";
@@ -1623,6 +1767,14 @@ body.touch-layout .shell{margin:0 auto}
   window.addEventListener("keydown",e=>{
     const k=e.key.toLowerCase();if(["arrowup","arrowdown","arrowleft","arrowright"," ","escape","tab"].includes(k))e.preventDefault();
     if(k==="m"){toggleMute();return}
+    if(game.screen==="practiceSelect"){
+      if(k==="arrowleft"||k==="a"){game.practiceStage=(game.practiceStage+stageNames.length-1)%stageNames.length;return}
+      if(k==="arrowright"||k==="d"){game.practiceStage=(game.practiceStage+1)%stageNames.length;return}
+      if(k==="enter"||k===" "){startPractice();return}
+      if(k==="escape"){game.practiceMode=false;game.screen="title";return}
+      return;
+    }
+    if((game.screen==="practiceResult"||game.screen==="practiceOver")&&(k==="enter"||k===" "||k==="escape")){leavePractice();return}
     if(game.screen==="story"&&(k==="enter"||k===" ")){advanceStory();return}
     if(game.screen==="shop"){
       if(k>="1"&&k<="9"){buyShopItem(Number(k)-1);return}
@@ -1662,7 +1814,14 @@ body.touch-layout .shell{margin:0 auto}
     soundUnlock();
     if(game.screen==="title")begin();
     else if(game.screen==="story")advanceStory();
+    else if(game.screen==="practiceSelect")startPractice();
+    else if(game.screen==="practiceResult"||game.screen==="practiceOver")leavePractice();
     else if(game.screen==="win"||game.screen==="over")reset();
+  });
+  if(mobilePracticeAction)mobilePracticeAction.addEventListener("click",()=>{
+    soundUnlock();
+    if(game.screen==="title")openPracticeSelector();
+    else if(game.screen==="practiceSelect"){game.practiceMode=false;game.screen="title"}
   });
   if(touchControls){
     for(const control of touchControls.querySelectorAll("[data-key]")){
